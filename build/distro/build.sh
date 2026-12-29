@@ -13,6 +13,10 @@ STAGE="${1:-all}"
 # install our kernel + local packages, then assemble
 export ISO_OUT="$(cd "$BUILD_DIR/../.." && pwd)/dist"
 
+# binary_rootfs appends these to the compressor selected by auto/config.
+# The kernel fragment includes the matching x86 BCJ decoder.
+export MKSQUASHFS_OPTIONS="-b 1M -Xbcj x86"
+
 case "$STAGE" in
   bootstrap) chmod +x auto/config && ./auto/config && lb bootstrap ;;
   chroot)    lb chroot ;;
@@ -21,7 +25,8 @@ case "$STAGE" in
     chmod +x auto/config
     [ -f config/packages.chroot/linux-image-aether_*.deb ] || { echo "kernel deb missing — run build/kernel/build.sh first"; exit 1; }
     ./auto/config
-    lb bootstrap && lb chroot
+    lb bootstrap
+    lb chroot
     # live-build's binary_linux-image exits early with --linux-packages none,
     # so the bootloaders never see a kernel. Copy ours into binary/live
     # (same thing binary_linux-image does with LB_INITRAMFS=live-boot).
@@ -38,13 +43,14 @@ case "$STAGE" in
     ls -la binary/live/
     # binary_syslinux's live.cfg boots the UNVERSIONED names /live/vmlinuz +
     # /live/initrd.img (live-build normally creates them in binary_linux-image,
-    # which we skip with --linux-packages none). Real copies, not symlinks —
+    # which we skip with --linux-packages none). Use regular files here because
     # isolinux cannot follow Rock Ridge symlinks inside ISO9660.
     KV=$(cd binary/live && ls vmlinuz-* 2>/dev/null | sort -V | tail -1)
     KI=$(cd binary/live && ls initrd.img-* 2>/dev/null | sort -V | tail -1)
     if [ -n "$KV" ] && [ -n "$KI" ]; then
-      cp -a "binary/live/$KV" binary/live/vmlinuz
-      cp -a "binary/live/$KI" binary/live/initrd.img
+      # ISO9660 needs ordinary files. Hard links let both names share extents.
+      ln -f "binary/live/$KV" binary/live/vmlinuz
+      ln -f "binary/live/$KI" binary/live/initrd.img
       echo "[aether] created unversioned /live/vmlinuz + /live/initrd.img (from $KV / $KI)"
     fi
     ls -la binary/live/

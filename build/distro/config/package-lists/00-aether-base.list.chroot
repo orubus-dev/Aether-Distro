@@ -1,4 +1,5 @@
 initramfs-tools
+xz-utils
 live-boot
 live-config
 live-config-systemd

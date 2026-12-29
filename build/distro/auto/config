@@ -15,7 +15,6 @@ lb config noauto \
   --iso-application "AetherOS 1.0 (Nebula)" \
   --iso-publisher "Aether Project; https://github.com/orubus-dev/Aether-Distro" \
   --bootappend-live "boot=live components splash live-config.hostname=aetheros live-config.username=aether live-config.user-default-passwd=aether live-config.locale=en_US.UTF-8 live-config.timezone=Etc/UTC console=ttyS0,115200 console=tty0" \
-  --chroot-squashfs-compression-type zstd \
-  --chroot-squashfs-compression-level 19 \
+  --chroot-squashfs-compression-type xz \
   --updates true --security true --backports false \
   "${@}"

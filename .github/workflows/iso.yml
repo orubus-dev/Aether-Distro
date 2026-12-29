@@ -65,7 +65,9 @@ jobs:
           echo "ISO: $ISO ($(stat -c%s "$ISO") bytes)"
           file "$ISO"
           xorriso -indev "$ISO" -report_el_torito as_mkisofs 2>/dev/null | head -20
-          test -s "$ISO" && echo "STRUCTURE OK"
+          test -s "$ISO"
+          xorriso -indev "$ISO" -find /live -type f -exec report_lba --
+          bash ci/check-live-image.sh "$ISO"
       - name: Smoke boot (QEMU)
         run: |
           ISO=$(ls dist/*.iso | head -1)
@@ -94,7 +96,12 @@ jobs:
           echo "--- serial head ---"; head -5 serial.log || true
           echo "--- serial tail ---"; tail -30 serial.log || true
           if grep -qE "Linux version 6\.12" serial.log; then echo "KERNEL BOOTED: AetherOS 6.12 kernel is alive"; else echo "kernel banner not seen"; exit 1; fi
-          grep -qE "Reached target|Welcome to|systemd" serial.log && echo "INIT ALIVE: systemd reached boot targets" || true
+          if grep -qiE 'Kernel panic|SQUASHFS error:|Unable to find a medium containing a live file system' serial.log; then
+            echo "Live boot reported a kernel or root filesystem error"
+            exit 1
+          fi
+          grep -qE 'Reached target|Welcome to|systemd\[1\]' serial.log || { echo "No userspace boot evidence"; exit 1; }
+          echo "INIT ALIVE: userspace started"
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
