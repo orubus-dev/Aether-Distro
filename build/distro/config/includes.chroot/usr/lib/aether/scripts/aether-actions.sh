@@ -18,12 +18,15 @@ case "${1:-}" in
     flatpak install -y --system flathub com.usebottles.bottles
     echo "Bottles installed — run Windows apps easily." ;;
   setup-waydroid)
-    apt-get install -y waydroid 2>/dev/null || true
+    if ! command -v waydroid >/dev/null; then
+      apt-get update -o Acquire::Retries=5
+      apt-get install -y waydroid
+    fi
     modprobe binder_linux 2>/dev/null || true
     if [ ! -d /dev/binderfs ] && ! grep -qs binderfs /proc/filesystems; then
       echo "NOTE: binderfs missing — reboot into the Aether kernel (-aether) for Android support."
     fi
-    waydroid init ${2:-} || waydroid init
+    waydroid init
     systemctl enable --now waydroid-container
     echo "Waydroid ready — launch it from the app grid." ;;
   install-lutris)

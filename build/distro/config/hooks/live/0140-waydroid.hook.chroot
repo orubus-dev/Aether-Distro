@@ -1,14 +1,22 @@
 #!/bin/sh
-set -e
-# Waydroid from waydro.id (works out of the box on the Aether kernel: binderfs built-in)
-cd /tmp
-if curl -fsSL -o wd.tgz "https://github.com/waydroid/waydroid/archive/refs/heads/main.tar.gz" 2>/dev/null; then
-  apt-get install -y lxc python3-gbinder libgbinder1 2>/dev/null || apt-get install -y lxc || true
-  for u in \
-    "https://repo.waydro.id/debian/dists/trixie/main/binary-all/waydroid_latest_all.deb" \
-    "https://repo.waydro.id/debian/dists/bookworm/main/binary-all/waydroid_latest_all.deb" ; do
-    curl -fsSL -o /tmp/waydroid.deb "$u" && dpkg -i /tmp/waydroid.deb 2>/dev/null || apt-get install -fy || true && break
-  done
-  rm -f /tmp/waydroid.deb
-fi
-apt-get install -y waydroid 2>/dev/null || true
+# Trixie needs the signed Waydroid archive for both the client and gbinder.
+# Download Android system/vendor images on first setup, never inside the build.
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+mkdir -p /usr/share/keyrings /etc/apt/sources.list.d
+key=/usr/share/keyrings/waydroid.gpg
+curl --proto '=https' --proto-redir '=https' --retry 5 -fsSL https://repo.waydro.id/waydroid.gpg -o "$key"
+echo "71fe05d735c812e15fe229bf10106b02b62561be8aa5280d63a58e25a5c0c5e2  $key" | sha256sum -c -
+chmod 0644 "$key"
+echo "deb [signed-by=$key] https://repo.waydro.id/ trixie main" > /etc/apt/sources.list.d/waydroid.list
+apt-get update -o Acquire::Retries=5
+apt-get install -y -o Acquire::Retries=5 waydroid python3-gbinder lxc
+test -x /usr/bin/waydroid
+python3 -c 'import gbinder'
+
+# Flatpak reads this official remote definition when creating a system installation.
+mkdir -p /usr/share/flatpak/remotes.d
+remote=/usr/share/flatpak/remotes.d/flathub.flatpakrepo
+curl --proto '=https' --proto-redir '=https' --retry 5 -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o "$remote"
+grep -Fxq 'Url=https://dl.flathub.org/repo/' "$remote"
+grep -Eq '^GPGKey=.+$' "$remote"

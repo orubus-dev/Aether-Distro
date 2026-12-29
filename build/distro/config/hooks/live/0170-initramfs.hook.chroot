@@ -20,9 +20,6 @@ depmod -a "${KVER}"
 # live images have no swap resume target; avoid boot delays/hangs
 mkdir -p /etc/initramfs-tools/conf.d
 echo "RESUME=none" > /etc/initramfs-tools/conf.d/resume
-# No modules or firmware are excluded. The kernel supports XZ before / is mounted.
-command -v xz >/dev/null
-printf '%s\n' COMPRESS=xz COMPRESSLEVEL=9 > /etc/initramfs-tools/conf.d/aether-compression
 
 update-initramfs -c -k "${KVER}" || update-initramfs -u -k "${KVER}"
 

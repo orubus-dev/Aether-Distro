@@ -1,7 +1,2 @@
-# AetherOS size discipline: strip docs/locales/man from packages (en only)
-path-exclude=/usr/share/doc/*
-path-include=/usr/share/doc/*/copyright
-path-exclude=/usr/share/man/*
-path-exclude=/usr/share/locale/*
-path-include=/usr/share/locale/en*
-path-exclude=/usr/share/gnome/help/*
+# The full desktop keeps documentation, help and all installed translations.
+# Do not persist live media size filters into a user's installed system.

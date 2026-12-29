@@ -5,11 +5,20 @@ MARK="$HOME/.config/aether/firstlogin.done"
 [ -f "$MARK" ] && exit 0
 mkdir -p "$(dirname "$MARK")"
 
+if command -v qdbus6 >/dev/null 2>&1; then
+    QDBUS=qdbus6
+elif command -v qdbus >/dev/null 2>&1; then
+    QDBUS=qdbus
+else
+    echo "Aether: missing qdbus6 for Plasma setup" >&2
+    exit 1
+fi
+
 apply_layout() {
-qdbus org.kde.plasmashell /PlasmaShell evaluateScript "$(cat <<'LAYOUT'
+"$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "$(cat <<'LAYOUT'
 // AetherOS layout: macOS-style top menu bar + floating bottom dock
-var panels = panels();
-for (var i in panels) { panels[i].remove(); }
+var oldPanels = panels();
+for (var i in oldPanels) { oldPanels[i].remove(); }
 // top menubar
 var top = new Panel("org.kde.plasma.private.panel");
 top.alignment = "center";
@@ -46,12 +55,12 @@ for (var j in allDesktops) {
     d.writeConfig("Image", "/usr/share/wallpapers/Aether-Night");
 }
 LAYOUT
-)" >/dev/null 2>&1
+)" >/dev/null
 }
 
-apply_layout
+apply_layout || exit 1
 # icon/cursor/scheme apply (belt and suspenders)
 plasma-apply-colorscheme AetherDark >/dev/null 2>&1 || true
 plasma-apply-cursortheme WhiteSur-cursors >/dev/null 2>&1 || true
-plasma-apply-wallpaperimage /usr/share/wallpapers/Aether-Night/contents/images/3840x2160.png >/dev/null 2>&1 || true
+plasma-apply-wallpaperimage /usr/share/wallpapers/Aether-Night/contents/images/2560x1440.png >/dev/null 2>&1 || true
 date > "$MARK"

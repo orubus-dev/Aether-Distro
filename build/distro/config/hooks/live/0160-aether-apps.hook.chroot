@@ -8,6 +8,14 @@ gcc -O2 -std=gnu11 -o /usr/local/bin/aetherfetch /tmp/aetherfetch.c
 rm -f /tmp/aetherfetch.c
 # welcome app entry points
 chmod 755 /usr/bin/aether-welcome /usr/lib/aether/scripts/firstlogin.sh /usr/lib/aether/scripts/aether-actions.sh
+# Construct every Welcome card using the image's PyQt6, without starting a session.
+QT_QPA_PLATFORM=offscreen python3 -IB - <<'PY'
+import runpy
+ui = runpy.run_path("/usr/bin/aether-welcome")
+app = ui["QApplication"]([])
+window = ui["Win"]()
+assert len(window.findChildren(ui["Card"])) == len(ui["ACTIONS"])
+PY
 # konsole: dark + Inter Mono
 mkdir -p /etc/skel/.local/share/konsole
 cat > /etc/skel/.local/share/konsole/Aether.profile <<'KP'

@@ -1,10 +1,12 @@
 #!/bin/sh
 set -e
 # Aether installer: reuse calamares-settings-debian flow, swap branding + fix paths
-if [ -f /etc/calamares/settings.conf ]; then
-  cp /etc/calamares/settings.conf /etc/calamares/settings.conf.bak
-  sed -i 's/branding: "debian"/branding: "aether"/' /etc/calamares/settings.conf
-fi
+test -x /usr/bin/calamares-install-debian
+settings=/etc/calamares/settings.conf
+test -s "$settings"
+sed -i -E 's/^[[:space:]]*branding:.*/branding: aether/' "$settings"
+grep -Fxq 'branding: aether' "$settings"
+grep -Fq '/run/live/medium/live/filesystem.squashfs' /etc/calamares/modules/unpackfs.conf
 mkdir -p /usr/share/calamares/branding/aether
 cat > /usr/share/calamares/branding/aether/branding.desc <<'BD'
 ---
@@ -29,6 +31,7 @@ style:
 BD
 cat > /usr/share/calamares/branding/aether/show.qml <<'QML'
 import QtQuick 2.0;
+import calamares.slideshow 1.0;
 Presentation {
     id: presentation
     function nextSlide() { presentation.goToNextSlide(); }
@@ -72,11 +75,10 @@ cat > /usr/share/applications/install-aetheros.desktop <<'IA'
 Type=Application
 Name=Install AetherOS
 Comment=Install AetherOS to this computer
-Exec=sudo calamares
+Exec=calamares-install-debian
 Icon=calamares
 Terminal=false
 Categories=System;
 IA
-# ensure live user can sudo (calamares uses pkexec/sudo)
-usermod -aG sudo aether 2>/dev/null || true
-echo "aether ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/live-aether 2>/dev/null || true
+# live-config sets up the temporary live user. Do not bake a passwordless
+# sudoers rule for a fixed username into the installed filesystem.

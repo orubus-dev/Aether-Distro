@@ -13,10 +13,6 @@ STAGE="${1:-all}"
 # install our kernel + local packages, then assemble
 export ISO_OUT="$(cd "$BUILD_DIR/../.." && pwd)/dist"
 
-# binary_rootfs appends these to the compressor selected by auto/config.
-# The kernel fragment includes the matching x86 BCJ decoder.
-export MKSQUASHFS_OPTIONS="-b 1M -Xbcj x86"
-
 case "$STAGE" in
   bootstrap) chmod +x auto/config && ./auto/config && lb bootstrap ;;
   chroot)    lb chroot ;;

@@ -22,7 +22,7 @@ class Card(QFrame):
         super().__init__()
         self.setStyleSheet(f"QFrame{{background:{CARD};border-radius:12px;}}")
         h = QHBoxLayout(self); h.setContentsMargins(16,12,16,12)
-        ic = QLabel(); ic.setPixmap(self.style().standardIcon(QStyle.SP_ComputerIcon).pixmap(28,28))
+        ic = QLabel(); ic.setPixmap(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon).pixmap(28,28))
         col = QVBoxLayout()
         t = QLabel(title); t.setStyleSheet(f"color:{FG};font-weight:600;font-size:14px;")
         d = QLabel(desc); d.setStyleSheet(f"color:{DIM};font-size:12px;")

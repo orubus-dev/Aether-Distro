@@ -33,3 +33,4 @@ fonts-inter
 fonts-noto-core
 fonts-noto-color-emoji
 python3-pyqt6
+qdbus-qt6
