@@ -10,6 +10,14 @@ static aether_status_t handler(const aether_ipc_request_t *r,aether_ipc_response
  (void)r; (void)ctx; s->status=AETHER_OK; s->payload=0; s->payload_size=0; return AETHER_OK;
 }
 static void on_event(const aether_event_t *e,void *ctx){(void)ctx;if(e->kind==AETHER_EVENT_DEVICE_ADDED)event_seen++;}
+static void subscribe_once(const aether_event_t *event, void *context) {
+    int *subscribed = context;
+    if (!*subscribed) {
+        aether_event_subscription_t late = {event->kind, on_event, NULL};
+        assert(aether_event_subscribe(&late) == AETHER_OK);
+        *subscribed = 1;
+    }
+}
 
 int main(void){
  assert(strcmp(aether_status_string(AETHER_OK),"ok")==0);
@@ -28,6 +36,11 @@ int main(void){
  assert(aether_event_subscribe(&sub)==AETHER_OK);
  aether_event_t event={AETHER_EVENT_DEVICE_ADDED,7,0,0};
  assert(aether_event_publish(&event)==AETHER_OK && event_seen==1);
+ int subscribed=0;
+ aether_event_subscription_t add={AETHER_EVENT_DEVICE_ADDED,subscribe_once,&subscribed};
+ assert(aether_event_subscribe(&add)==AETHER_OK);
+ assert(aether_event_publish(&event)==AETHER_OK && event_seen==2);
+ assert(aether_event_publish(&event)==AETHER_OK && event_seen==4);
  aether_event_bus_shutdown();
 
  assert(aether_capability_registry_init()==AETHER_OK);

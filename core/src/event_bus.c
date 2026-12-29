@@ -19,7 +19,9 @@ aether_status_t aether_event_subscribe(const aether_event_subscription_t *subscr
 
 aether_status_t aether_event_publish(const aether_event_t *event) {
     if (!event) return AETHER_ERR_INVALID;
-    for (size_t i = 0; i < subscription_count; ++i)
+    /* Subscribers added by a callback start receiving the next event. */
+    const size_t current_count = subscription_count;
+    for (size_t i = 0; i < current_count && i < subscription_count; ++i)
         if (subscriptions[i].kind == event->kind)
             subscriptions[i].handler(event, subscriptions[i].context);
     return AETHER_OK;
