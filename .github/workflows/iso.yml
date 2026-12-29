@@ -68,6 +68,7 @@ jobs:
           test -s "$ISO"
           bash ci/check-live-image.sh "$ISO"
       - name: Smoke boot (QEMU)
+        id: liveboot
         run: |
           ISO=$(ls dist/*.iso | head -1)
           ACCEL=tcg
@@ -87,20 +88,16 @@ jobs:
           xorriso -osirrox on -indev "$ISO" -extract /live/initrd.img isopeek/initrd.img 2>/dev/null \
             || { echo "FATAL: /live/initrd.img missing from ISO — isolinux boot would fail on hardware"; exit 1; }
           test -s isopeek/vmlinuz && test -s isopeek/initrd.img && echo "extracted /live/vmlinuz + /live/initrd.img OK"
-          timeout 900 qemu-system-x86_64 -machine pc -m 3072 -smp 2 \
-            -accel "$ACCEL" -kernel isopeek/vmlinuz -initrd isopeek/initrd.img \
-            -append "boot=live components splash live-config.hostname=aetheros live-config.username=aether live-config.user-default-passwd=aether live-config.locale=en_US.UTF-8 live-config.timezone=Etc/UTC console=ttyS0,115200" \
-            -cdrom "$ISO" -display none -no-reboot \
-            -serial file:serial.log || true
-          echo "--- serial head ---"; head -5 serial.log || true
-          echo "--- serial tail ---"; tail -30 serial.log || true
-          if grep -qE "Linux version 6\.12" serial.log; then echo "KERNEL BOOTED: AetherOS 6.12 kernel is alive"; else echo "kernel banner not seen"; exit 1; fi
-          if grep -qiE 'Kernel panic|SQUASHFS error:|Unable to find a medium containing a live file system' serial.log; then
-            echo "Live boot reported a kernel or root filesystem error"
-            exit 1
-          fi
-          grep -qE 'Reached target|Welcome to|systemd\[1\]' serial.log || { echo "No userspace boot evidence"; exit 1; }
-          echo "INIT ALIVE: userspace started"
+          bash ci/smoke-boot.sh "$ISO" "$ACCEL"
+      - name: Save failed boot diagnostics
+        if: failure() && steps.liveboot.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aetheros-boot-diagnostics
+          path: |
+            serial.log
+            dist/packages.tsv
+          retention-days: 3
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
