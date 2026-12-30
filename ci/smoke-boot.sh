@@ -29,20 +29,26 @@ while (( SECONDS < deadline )); do
     echo 'Kernel or live filesystem error detected' >&2
     exit 1
   fi
+  if grep -aiE 'Failed to start .*lxc-net\.service|algorithm "zstd" not recognised' serial.log; then
+    echo 'Container networking or compressed swap failed during live boot' >&2
+    exit 1
+  fi
   if ! kill -0 "$vm" 2>/dev/null; then
     echo 'QEMU exited before the desktop and login were ready' >&2
     exit 1
   fi
   if grep -aqE 'Linux version 6\.12\.' serial.log &&
+     grep -aqE '(Finished|Started) .*lxc-net\.service' serial.log &&
+     grep -aqE 'Activated swap .*dev-zram0\.swap' serial.log &&
      grep -aqE 'Started .*sddm\.service|Reached target .*graphical\.target' serial.log &&
      grep -aq 'aetheros login:' serial.log; then
     if (( ready_since < 0 )); then ready_since=$SECONDS; fi
     if (( SECONDS - ready_since >= 5 )); then
-      echo 'KERNEL BOOTED: AetherOS 6.12 kernel, live userspace and display manager ready'
+      echo 'KERNEL BOOTED: AetherOS 6.12 kernel, live userspace, LXC bridge, zram and display manager ready'
       exit 0
     fi
   fi
   sleep 2
 done
-echo 'Timed out waiting for the AetherOS display manager and login' >&2
+echo 'Timed out waiting for the display manager, LXC network, zram and login' >&2
 exit 1

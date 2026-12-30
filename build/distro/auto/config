@@ -3,6 +3,7 @@
 # Live-build 20250814 (trixie): --username/--password/--hostname/--locales/--timezone
 # and --squashfs-compression{,-level} no longer exist — user/identity/locale move to
 # live-config boot parameters, squashfs compression moved to --chroot-squashfs-*.
+live_options="live-config.hostname=aetheros live-config.username=aether live-config.user-default-passwd=aether live-config.locale=en_US.UTF-8 live-config.timezone=Etc/UTC console=ttyS0,115200 console=tty0"
 lb config noauto \
   --architecture amd64 \
   --distribution trixie \
@@ -14,7 +15,8 @@ lb config noauto \
   --iso-volume "AetherOS-1.0" \
   --iso-application "AetherOS 1.0 (Nebula)" \
   --iso-publisher "Aether Project; https://github.com/orubus-dev/Aether-Distro" \
-  --bootappend-live "boot=live components splash live-config.hostname=aetheros live-config.username=aether live-config.user-default-passwd=aether live-config.locale=en_US.UTF-8 live-config.timezone=Etc/UTC console=ttyS0,115200 console=tty0" \
+  --bootappend-live "boot=live components splash $live_options" \
+  --bootappend-live-failsafe "boot=live components memtest noapic noapm nodma nomce nosmp nosplash vga=788 $live_options" \
   --chroot-squashfs-compression-type zstd \
   --chroot-squashfs-compression-level 19 \
   --updates true --security true --backports false \

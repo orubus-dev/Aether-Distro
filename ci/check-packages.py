@@ -8,6 +8,7 @@ REQUIRED = {
     'gamemode', 'mangohud', 'steam-launcher', 'winetricks', 'wine', 'wine64',
     'flatpak', 'plasma-discover', 'plasma-discover-backend-flatpak', 'python3-pyqt6',
     'qdbus-qt6', 'waydroid', 'lxc', 'python3-gbinder', 'libgbinder',
+    'nftables', 'iptables', 'dnsmasq-base', 'iproute2',
 }
 
 

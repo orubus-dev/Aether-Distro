@@ -1,0 +1,15 @@
+#!/bin/sh
+# live-build runs this from binary/ after GRUB generation and before checksums.
+# Debian's kernel glob ends in amd64. Our -aether kernel and initrd use the
+# same unversioned aliases as ISOLINUX, including for loopback ISO boots.
+set -eu
+menu=boot/grub/grub.cfg
+for file in "$menu" live/vmlinuz live/initrd.img; do
+    [ -s "$file" ] || { echo "Missing live boot file: $file" >&2; exit 1; }
+done
+
+sed -E '
+    s#^([[:blank:]]*linux(efi)?[[:blank:]]+/live/vmlinuz)-\*amd64([[:blank:]]|$)#\1\3#
+    s#^([[:blank:]]*initrd(efi)?[[:blank:]]+/live/initrd\.img)-\*amd64([[:blank:]]|$)#\1\3#
+' "$menu" > "$menu.tmp"
+mv "$menu.tmp" "$menu"

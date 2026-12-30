@@ -10,7 +10,7 @@ echo "71fe05d735c812e15fe229bf10106b02b62561be8aa5280d63a58e25a5c0c5e2  $key" | 
 chmod 0644 "$key"
 echo "deb [signed-by=$key] https://repo.waydro.id/ trixie main" > /etc/apt/sources.list.d/waydroid.list
 apt-get update -o Acquire::Retries=5
-apt-get install -y -o Acquire::Retries=5 waydroid python3-gbinder lxc
+apt-get install -y -o Acquire::Retries=5 waydroid python3-gbinder lxc nftables iptables dnsmasq-base iproute2
 test -x /usr/bin/waydroid
 python3 -c 'import gbinder'
 
